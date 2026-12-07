@@ -269,36 +269,51 @@
     <p>පරීක්ෂණ තවම එකතු කර නැත.</p>
   </div>
 
-  <div id="codingPanel" style="display:none;">
-    <h3>💻 CODING LAB</h3>
-
- 
-  
 <div id="codingPanel" style="display:none;">
 
   <h3>💻 CODING LAB</h3>
   <p>ICT WITH RAVINDRA GAMAGE</p>
   <p>Learn • Practice • Create</p>
 
+  <button onclick="showLearningSection('main')">
+    ⬅ BACK TO MAIN MENU
+  </button>
+
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;">
 
-    <button onclick="openCodingTool('htmlTool')" style="background:#1765ae;">
-      🌐 HTML & CSS
-    </button>
-
-    <button onclick="openCodingTool('scratchTool')" style="background:#16805d;">
-      🐱 SCRATCH
-    </button>
-
-    <button onclick="openCodingTool('pascalTool')" style="background:#b45309;">
-      💻 PASCAL
-    </button>
-
-    <button onclick="openCodingTool('pythonTool')" style="background:#7c3aed;">
-      🐍 PYTHON
-    </button>
+    <button onclick="openCodingTool('htmlTool')">🌐 HTML & CSS</button>
+    <button onclick="openCodingTool('scratchTool')">🐱 SCRATCH</button>
+    <button onclick="openCodingTool('pascalTool')">💻 PASCAL</button>
+    <button onclick="openCodingTool('pythonTool')">🐍 PYTHON</button>
 
   </div>
+
+  <div id="htmlTool" class="coding-tool" style="display:none;">
+    <h3>HTML & CSS EDITOR</h3>
+    <textarea id="htmlCode" style="width:100%;height:230px;"><h1>Hello ICT Students!</h1>
+<p>My First Web Page</p></textarea>
+    <button onclick="runHTMLCode()">▶ RUN HTML</button>
+    <iframe id="htmlPreview" sandbox="allow-scripts" style="width:100%;height:300px;background:white;"></iframe>
+  </div>
+
+  <div id="scratchTool" class="coding-tool" style="display:none;">
+    <h3>🐱 SCRATCH PROGRAMMING</h3>
+    <p>Games සහ Animations නිර්මාණය කරන්න.</p>
+    <a href="https://scratch.mit.edu/projects/editor/" target="_blank">🚀 OPEN SCRATCH EDITOR</a>
+  </div>
+
+  <div id="pascalTool" class="coding-tool" style="display:none;">
+    <h3>💻 PASCAL PROGRAMMING</h3>
+    <iframe src="https://onecompiler.com/embed/pascal" style="width:100%;height:600px;border:0;"></iframe>
+  </div>
+
+  <div id="pythonTool" class="coding-tool" style="display:none;">
+    <h3>🐍 PYTHON PROGRAMMING</h3>
+    <iframe src="https://onecompiler.com/embed/python" style="width:100%;height:600px;border:0;"></iframe>
+  </div>
+
+</div>
+
 
   <!-- HTML EDITOR -->
   <div id="htmlTool" class="coding-tool" style="display:none;">
