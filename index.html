@@ -119,6 +119,25 @@
   pointer-events: none;
 }
 
+#updateNotice {
+  display: none;
+  background: #fff7d6;
+  border: 2px solid #e5ad22;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
+  text-align: center;
+}
+
+#updateNotice h3 {
+  color: #102d59;
+}
+
+#updateNotice button {
+  background: #102d59;
+  color: white;
+}
+
   </style>
 </head>
 <body>
@@ -151,6 +170,15 @@
 
 
 <main class="container">
+  
+<div id="updateNotice">
+  <h3>🎉 NEW UPDATE AVAILABLE!</h3>
+  <p>ඔබගේ ICT Student App එකට අලුත් Update එකක් තිබේ.</p>
+  <button onclick="updateStudentApp()">
+    UPDATE NOW
+  </button>
+</div>
+
 
   <div class="card" id="loginSection">
     <h2>Welcome Student!</h2>
@@ -197,17 +225,84 @@
 </main>
 
   <script>
+
+let newWorker = null;
+let updateRegistration = null;
+let updatingApp = false;
+
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(function() {
-        console.log("Offline support enabled!");
-      })
-      .catch(function(error) {
-        console.log("Service Worker Error:", error);
+
+  window.addEventListener("load", async function() {
+
+    try {
+
+      const registration =
+        await navigator.serviceWorker.register("./service-worker.js");
+
+      updateRegistration = registration;
+
+      function showUpdate() {
+        if (registration.waiting &&
+            navigator.serviceWorker.controller) {
+
+          newWorker = registration.waiting;
+
+          document.getElementById("updateNotice")
+            .style.display = "block";
+        }
+      }
+
+      showUpdate();
+
+      registration.addEventListener("updatefound", function() {
+
+        const worker = registration.installing;
+
+        worker.addEventListener("statechange", function() {
+
+          if (worker.state === "installed") {
+            showUpdate();
+          }
+
+        });
+
       });
+
+      await registration.update();
+
+    } catch (error) {
+      console.log("Service Worker Error:", error);
+    }
+
   });
+
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    function() {
+
+      if (updatingApp) {
+        window.location.reload();
+      }
+
+    }
+  );
+
 }
+
+function updateStudentApp() {
+
+  if (newWorker) {
+
+    updatingApp = true;
+
+    newWorker.postMessage({
+      type: "SKIP_WAITING"
+    });
+
+  }
+
+}
+
 </script>
   <script>
 
