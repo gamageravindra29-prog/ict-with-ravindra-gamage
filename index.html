@@ -51,6 +51,22 @@
       color: white;
       font-weight: bold;
     }
+    
+.install-btn {
+  display: none;
+  width: 100%;
+  padding: 16px;
+  margin: 15px 0;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5b700, #ff8c00);
+  color: #102d59;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #00000025;
+}
+
   </style>
 </head>
 <body>
@@ -59,6 +75,12 @@
     <p>STUDENT APP</p>
     <p>LEARN • PRACTICE • ACHIEVE</p>
   </header>
+
+<div class="container">
+  <button id="installButton" class="install-btn">
+    📲 INSTALL STUDENT APP
+  </button>
+</div>
 
 
 <main class="container">
@@ -311,6 +333,54 @@ async function loadExamResults() {
   }
 }
 
+
+let deferredInstallPrompt = null;
+
+const installButton = document.getElementById("installButton");
+
+// Install prompt එක ලබාගැනීම
+window.addEventListener("beforeinstallprompt", function(event) {
+
+  event.preventDefault();
+
+  deferredInstallPrompt = event;
+
+  installButton.style.display = "block";
+});
+
+// Install Button එක Click කළ විට
+installButton.addEventListener("click", async function() {
+
+  if (!deferredInstallPrompt) {
+    alert("App එක Install කිරීමට Browser Menu එකේ Install App තෝරන්න.");
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+
+  const result = await deferredInstallPrompt.userChoice;
+
+  if (result.outcome === "accepted") {
+    installButton.style.display = "none";
+  }
+
+  deferredInstallPrompt = null;
+});
+
+// App එක Install වූ පසු
+window.addEventListener("appinstalled", function() {
+
+  installButton.style.display = "none";
+
+});
+
+// දැනටමත් App එක Install කර ඇත්නම්
+if (window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true) {
+
+  installButton.style.display = "none";
+
+}
 
 </script>
 </body>
