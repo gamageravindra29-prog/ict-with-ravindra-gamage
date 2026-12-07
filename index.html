@@ -272,27 +272,111 @@
   <div id="codingPanel" style="display:none;">
     <h3>💻 CODING LAB</h3>
 
-    <div style="background:#eff6ff;padding:15px;border-radius:12px;margin:12px 0;">
-      <h3>🌐 HTML PROGRAMMING</h3>
-      <p>Web page නිර්මාණය කිරීමට ඉගෙන ගනිමු.</p>
-      <a href="https://www.w3schools.com/html/"
-         target="_blank" rel="noopener">Learn HTML →</a>
-    </div>
+ 
+  
+<div id="codingPanel" style="display:none;">
 
-    <div style="background:#f0fdf4;padding:15px;border-radius:12px;margin:12px 0;">
-      <h3>🐱 SCRATCH PROGRAMMING</h3>
-      <p>Games සහ Animations නිර්මාණය කරමු.</p>
-      <a href="https://scratch.mit.edu/"
-         target="_blank" rel="noopener">Open Scratch →</a>
-    </div>
+  <h3>💻 CODING LAB</h3>
+  <p>ICT WITH RAVINDRA GAMAGE</p>
+  <p>Learn • Practice • Create</p>
 
-    <div style="background:#fffbeb;padding:15px;border-radius:12px;margin:12px 0;">
-      <h3>🐍 PYTHON PROGRAMMING</h3>
-      <p>Python Programming මූලික කරුණු ඉගෙන ගනිමු.</p>
-      <a href="https://www.python.org/"
-         target="_blank" rel="noopener">Learn Python →</a>
-    </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;">
+
+    <button onclick="openCodingTool('htmlTool')" style="background:#1765ae;">
+      🌐 HTML & CSS
+    </button>
+
+    <button onclick="openCodingTool('scratchTool')" style="background:#16805d;">
+      🐱 SCRATCH
+    </button>
+
+    <button onclick="openCodingTool('pascalTool')" style="background:#b45309;">
+      💻 PASCAL
+    </button>
+
+    <button onclick="openCodingTool('pythonTool')" style="background:#7c3aed;">
+      🐍 PYTHON
+    </button>
+
   </div>
+
+  <!-- HTML EDITOR -->
+  <div id="htmlTool" class="coding-tool" style="display:none;">
+    <h3>🌐 HTML & CSS EDITOR</h3>
+
+    <textarea id="htmlCode" spellcheck="false"
+      style="width:100%;height:230px;background:#102033;color:#a7f3d0;
+      padding:12px;border-radius:10px;font-family:monospace;"><!DOCTYPE html>
+<html>
+<head>
+  <title>My First Web Page</title>
+  <style>
+    body { background: lightblue; text-align: center; }
+    h1 { color: navy; }
+  </style>
+</head>
+<body>
+  <h1>Hello ICT Students!</h1>
+  <p>My First Web Page</p>
+</body>
+</html></textarea>
+
+    <button onclick="runHTMLCode()" style="background:#15803d;">
+      ▶ RUN HTML
+    </button>
+
+    <h3>WEB PAGE OUTPUT</h3>
+    <iframe id="htmlPreview"
+      sandbox="allow-scripts"
+      style="width:100%;height:300px;background:white;border:1px solid #ccc;border-radius:10px;">
+    </iframe>
+  </div>
+
+  <!-- SCRATCH -->
+  <div id="scratchTool" class="coding-tool" style="display:none;">
+    <h3>🐱 SCRATCH PROGRAMMING</h3>
+    <p>Blocks භාවිතයෙන් Games සහ Animations නිර්මාණය කරන්න.</p>
+
+    <a href="https://scratch.mit.edu/projects/editor/"
+       target="_blank" rel="noopener"
+       style="display:block;background:#16805d;color:white;padding:16px;
+       text-align:center;text-decoration:none;border-radius:10px;font-weight:bold;">
+       🚀 OPEN SCRATCH EDITOR
+    </a>
+
+    <p style="font-size:13px;color:#64748b;">
+      Scratch Editor එක අලුත් Browser Tab එකක විවෘත වේ.
+    </p>
+  </div>
+
+  <!-- PASCAL -->
+  <div id="pascalTool" class="coding-tool" style="display:none;">
+    <h3>💻 PASCAL PROGRAMMING</h3>
+    <p>Write, Compile and Run Pascal Programs.</p>
+
+    <iframe
+      src="https://onecompiler.com/embed/pascal"
+      style="width:100%;height:600px;border:1px solid #cbd5e1;border-radius:10px;"
+      loading="lazy"
+      allow="clipboard-read; clipboard-write">
+    </iframe>
+  </div>
+
+  <!-- PYTHON -->
+  <div id="pythonTool" class="coding-tool" style="display:none;">
+    <h3>🐍 PYTHON PROGRAMMING</h3>
+    <p>Write, Run and Test Python Programs.</p>
+
+    <iframe
+      src="https://onecompiler.com/embed/python"
+      style="width:100%;height:600px;border:1px solid #cbd5e1;border-radius:10px;"
+      loading="lazy"
+      allow="clipboard-read; clipboard-write">
+    </iframe>
+  </div>
+
+</div>
+
 
   <div id="progressPanel" style="display:none;">
     <h3>🏆 MY PROGRESS</h3>
@@ -822,6 +906,32 @@ window.addEventListener("load", function() {
   }, 1500);
 
 });
+
+function openCodingTool(toolId) {
+
+  const tools = document.querySelectorAll(".coding-tool");
+
+  tools.forEach(function(tool) {
+    tool.style.display = "none";
+  });
+
+  document.getElementById(toolId).style.display = "block";
+
+  if (toolId === "htmlTool") {
+    runHTMLCode();
+  }
+
+}
+
+function runHTMLCode() {
+
+  const code = document.getElementById("htmlCode").value;
+
+  const preview = document.getElementById("htmlPreview");
+
+  preview.srcdoc = code;
+
+}
 
 </script>
 </body>
