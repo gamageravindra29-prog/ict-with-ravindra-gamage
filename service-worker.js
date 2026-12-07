@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "ict-ravindra-v1";
+const CACHE_NAME = "ict-ravindra-v2";
 
 const APP_FILES = [
   "./",
@@ -13,7 +13,13 @@ self.addEventListener("install", event => {
       cache.addAll(APP_FILES)
     )
   );
-  self.skipWaiting();
+});
+
+// Update button එක එබූ විට පමණක් අලුත් Version එක ක්‍රියාත්මක කිරීම
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", event => {
@@ -24,9 +30,8 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
