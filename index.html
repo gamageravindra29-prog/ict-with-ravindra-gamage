@@ -67,9 +67,76 @@
   box-shadow: 0 4px 12px #00000025;
 }
 
+#splashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: linear-gradient(145deg, #081a35, #102d59, #1765ae);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  text-align: center;
+  transition: opacity 0.5s ease;
+}
+
+#splashScreen img {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  border-radius: 25px;
+  margin-bottom: 25px;
+}
+
+#splashScreen h2 {
+  color: #ffd36a;
+  font-size: 22px;
+  margin: 10px;
+}
+
+#splashScreen p {
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+
+.splash-loader {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #ffffff40;
+  border-top: 4px solid #ffd36a;
+  border-radius: 50%;
+  animation: splashSpin 1s linear infinite;
+  margin-top: 30px;
+}
+
+@keyframes splashSpin {
+  to { transform: rotate(360deg); }
+}
+
+#splashScreen.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
   </style>
 </head>
 <body>
+  
+<div id="splashScreen">
+
+  <img src="./icon.png" alt="ICT Logo">
+
+  <h2>ICT WITH RAVINDRA GAMAGE</h2>
+
+  <p>LEARN • PRACTICE • ACHIEVE</p>
+
+  <div class="splash-loader"></div>
+
+  <p>STUDENT APP</p>
+
+</div>
+
   <header>
     <h1>ICT WITH RAVINDRA GAMAGE</h1>
     <p>STUDENT APP</p>
@@ -381,6 +448,22 @@ if (window.matchMedia("(display-mode: standalone)").matches ||
   installButton.style.display = "none";
 
 }
+
+window.addEventListener("load", function() {
+
+  setTimeout(function() {
+
+    const splash = document.getElementById("splashScreen");
+
+    splash.classList.add("hide");
+
+    setTimeout(function() {
+      splash.style.display = "none";
+    }, 500);
+
+  }, 1500);
+
+});
 
 </script>
 </body>
