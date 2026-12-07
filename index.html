@@ -202,21 +202,110 @@
     <p>Student ID: <span id="displayStudentId"></span></p>
     <p>Grade: <span id="studentGrade"></span></p>
     <hr>
-    <h3>MY LEARNING</h3>
-    <h3>📚 ICT Lessons</h3>
-<div id="lessonsList">
-  Loading lessons...
-</div>
-    <p>📝 Activities</p>
-    <p>📊 Exam Results</p>
-    <p>🏆 Achievements</p>
     
 <hr>
-<h3>📊 MY EXAM RESULTS</h3>
+<h3 style="color:#123b70;">MY LEARNING</h3>
 
-<button onclick="loadExamResults()">
-  VIEW EXAM RESULTS
-</button>
+<div id="learningMenu" style="
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:15px 0;
+">
+
+  <button onclick="showLearningSection('lessons')"
+    style="background:#1765ae;border-radius:12px;">
+    📚<br>ICT LESSONS
+  </button>
+
+  <button onclick="showLearningSection('activities')"
+    style="background:#16805d;border-radius:12px;">
+    🎮<br>ACTIVITIES
+  </button>
+
+  <button onclick="showLearningSection('tests')"
+    style="background:#7c3aed;border-radius:12px;">
+    📝<br>ONLINE TESTS
+  </button>
+
+  <button onclick="showLearningSection('coding')"
+    style="background:#b45309;border-radius:12px;">
+    💻<br>CODING LAB
+  </button>
+
+  <button onclick="showLearningSection('progress')"
+    style="background:#0e7490;border-radius:12px;">
+    🏆<br>MY PROGRESS
+  </button>
+
+  <button onclick="showLearningSection('results')"
+    style="background:#334155;border-radius:12px;">
+    📊<br>MY RESULTS
+  </button>
+
+</div>
+
+<div id="learningContent" style="display:none;">
+
+  <button onclick="backToLearningMenu()"
+    style="background:#64748b;margin-bottom:15px;">
+    ← BACK TO MENU
+  </button>
+
+  <div id="lessonsPanel" style="display:none;">
+    <h3>📚 ICT LESSONS</h3>
+    <div id="lessonsList"></div>
+  </div>
+
+  <div id="activitiesPanel" style="display:none;">
+    <h3>🎮 ACTIVITIES</h3>
+    <p>ප්‍රායෝගික ක්‍රියාකාරකම් මෙතැනින් ලබාගත හැක.</p>
+    <p>ක්‍රියාකාරකම් තවම එකතු කර නැත.</p>
+  </div>
+
+  <div id="testsPanel" style="display:none;">
+    <h3>📝 ONLINE TESTS</h3>
+    <p>Online ප්‍රශ්න පත්‍ර මෙතැනින් ලබාගත හැක.</p>
+    <p>පරීක්ෂණ තවම එකතු කර නැත.</p>
+  </div>
+
+  <div id="codingPanel" style="display:none;">
+    <h3>💻 CODING LAB</h3>
+
+    <div style="background:#eff6ff;padding:15px;border-radius:12px;margin:12px 0;">
+      <h3>🌐 HTML PROGRAMMING</h3>
+      <p>Web page නිර්මාණය කිරීමට ඉගෙන ගනිමු.</p>
+      <a href="https://www.w3schools.com/html/"
+         target="_blank" rel="noopener">Learn HTML →</a>
+    </div>
+
+    <div style="background:#f0fdf4;padding:15px;border-radius:12px;margin:12px 0;">
+      <h3>🐱 SCRATCH PROGRAMMING</h3>
+      <p>Games සහ Animations නිර්මාණය කරමු.</p>
+      <a href="https://scratch.mit.edu/"
+         target="_blank" rel="noopener">Open Scratch →</a>
+    </div>
+
+    <div style="background:#fffbeb;padding:15px;border-radius:12px;margin:12px 0;">
+      <h3>🐍 PYTHON PROGRAMMING</h3>
+      <p>Python Programming මූලික කරුණු ඉගෙන ගනිමු.</p>
+      <a href="https://www.python.org/"
+         target="_blank" rel="noopener">Learn Python →</a>
+    </div>
+  </div>
+
+  <div id="progressPanel" style="display:none;">
+    <h3>🏆 MY PROGRESS</h3>
+    <p>ඔබගේ ඉගෙනුම් ප්‍රගති වාර්තාව ඉදිරියේදී මෙතැනට සම්බන්ධ කරමු.</p>
+  </div>
+
+  <div id="resultsPanel" style="display:none;">
+    <h3>📊 MY EXAM RESULTS</h3>
+    <button onclick="loadExamResults()">VIEW EXAM RESULTS</button>
+    <div id="examResults"></div>
+  </div>
+
+</div>
 
 <div id="examResults"></div>
 
@@ -414,6 +503,180 @@ if (lessonsData.success && lessonsData.lessons.length > 0) {
   } catch (error) {
     message.textContent = "Connection error. Please try again.";
   }
+}
+
+// LEARNING MENU NAVIGATION
+
+function showLearningSection(section) {
+
+  document.getElementById("learningMenu").style.display = "none";
+  document.getElementById("learningContent").style.display = "block";
+
+  const panels = [
+    "lessonsPanel",
+    "activitiesPanel",
+    "testsPanel",
+    "codingPanel",
+    "progressPanel",
+    "resultsPanel"
+  ];
+
+  panels.forEach(function(id) {
+    document.getElementById(id).style.display = "none";
+  });
+
+  if (section === "lessons") {
+    document.getElementById("lessonsPanel").style.display = "block";
+    loadStudentLessons();
+  }
+
+  if (section === "activities") {
+    document.getElementById("activitiesPanel").style.display = "block";
+  }
+
+  if (section === "tests") {
+    document.getElementById("testsPanel").style.display = "block";
+  }
+
+  if (section === "coding") {
+    document.getElementById("codingPanel").style.display = "block";
+  }
+
+  if (section === "progress") {
+    document.getElementById("progressPanel").style.display = "block";
+  }
+
+  if (section === "results") {
+    document.getElementById("resultsPanel").style.display = "block";
+  }
+
+}
+
+
+function backToLearningMenu() {
+
+  document.getElementById("learningContent").style.display = "none";
+  document.getElementById("learningMenu").style.display = "grid";
+
+}
+
+
+// LOAD STUDENT LESSONS
+
+async function loadStudentLessons() {
+
+  const lessonsList = document.getElementById("lessonsList");
+
+  lessonsList.textContent = "Loading lessons...";
+
+  const apiUrl =
+    "https://script.google.com/macros/s/AKfycbzLjJY3h09NEn04MZhVWxrp1YFiSJ5OAAKjR7lzjcPIE8_zelpQZW-u_5xcl9a8cL73cg/exec";
+
+  const studentId =
+    document.getElementById("displayStudentId").textContent;
+
+  try {
+
+    const response = await fetch(
+      apiUrl + "?action=studentLessons&studentId=" +
+      encodeURIComponent(studentId)
+    );
+
+    const data = await response.json();
+
+    if (!data.success) {
+      lessonsList.textContent = data.message || "Unable to load lessons.";
+      return;
+    }
+
+    const lessons = (data.lessons || [])
+      .filter(function(lesson) {
+        return lesson.title &&
+          !lesson.title.toLowerCase().includes("test");
+      })
+      .sort(function(a, b) {
+        return (Number(a.order) || 999999) -
+               (Number(b.order) || 999999);
+      });
+
+    if (lessons.length === 0) {
+      lessonsList.textContent = "තවම පාඩම් එකතු කර නැත.";
+      return;
+    }
+
+    lessonsList.innerHTML = "";
+
+    lessons.forEach(function(lesson, index) {
+
+      const item = document.createElement("div");
+
+      item.style.cssText = `
+        background:#f8fafc;
+        padding:17px;
+        margin:13px 0;
+        border:1px solid #dbeafe;
+        border-radius:14px;
+        box-shadow:0 3px 10px #00000010;
+      `;
+
+      const number = document.createElement("div");
+      number.textContent =
+        "LESSON " + String(index + 1).padStart(2, "0");
+      number.style.cssText =
+        "color:#1765ae;font-weight:bold;font-size:13px;";
+
+      const title = document.createElement("h3");
+      title.textContent = lesson.title;
+      title.style.color = "#123b70";
+
+      const description = document.createElement("p");
+      description.textContent = lesson.description || "";
+
+      item.appendChild(number);
+      item.appendChild(title);
+      item.appendChild(description);
+
+      function addLessonLink(url, text, color) {
+
+        if (!url || !/^https?:\/\//i.test(url)) return;
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = text;
+
+        link.style.cssText = `
+          display:inline-block;
+          background:${color};
+          color:white;
+          padding:11px 14px;
+          margin:5px 5px 0 0;
+          border-radius:8px;
+          text-decoration:none;
+          font-size:14px;
+        `;
+
+        item.appendChild(link);
+      }
+
+      addLessonLink(lesson.pdfLink, "📄 OPEN PDF", "#1765ae");
+      addLessonLink(lesson.videoLink, "▶ WATCH VIDEO", "#15803d");
+
+      lessonsList.appendChild(item);
+
+    });
+
+  } catch (error) {
+
+    lessonsList.textContent =
+      "Connection error. Please try again.";
+
+    console.log(error);
+
+  }
+
 }
 
 
