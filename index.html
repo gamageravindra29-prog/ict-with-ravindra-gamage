@@ -201,6 +201,32 @@
     <h3 id="studentName"></h3>
     <p>Student ID: <span id="displayStudentId"></span></p>
     <p>Grade: <span id="studentGrade"></span></p>
+    
+<div id="notificationBox" style="
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  padding:15px;
+  border-radius:12px;
+  margin:15px 0;
+">
+  <h3 style="color:#123b70;">🔔 STUDENT NOTIFICATIONS</h3>
+
+  <p style="font-size:14px;">
+    පන්ති නිවේදන සහ අලුත් දැනුම්දීම් Phone එකට ලබාගන්න.
+  </p>
+
+  <button id="enableNotificationsButton"
+    onclick="enableStudentNotifications()"
+    style="background:#d69e27;color:#102d59;">
+    🔔 ENABLE NOTIFICATIONS
+  </button>
+
+  <p id="notificationStatus"
+    role="status"
+    style="font-size:13px;">
+  </p>
+</div>
+
     <hr>
     
 <hr>
@@ -408,6 +434,9 @@
   </div>
 
 </main>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
 
   <script>
 
@@ -946,5 +975,84 @@ function runHTMLCode() {
 }
 
 </script>
+  
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBmnMjmL20f5uyK69j6d-bp-Ca7i1XzkNo",
+  authDomain: "ict-with-ravindra-gamage.firebaseapp.com",
+  projectId: "ict-with-ravindra-gamage",
+  storageBucket: "ict-with-ravindra-gamage.firebasestorage.app",
+  messagingSenderId: "293064771483",
+  appId: "1:293064771483:web:af801d650420011b62c33e",
+  measurementId: "G-80CRFSZ2D1"
+};
+
+const vapidKey =
+"BHyg1Nluj8-5Saz0Raj50Yq1A2fhRFV47F5g32GNULljVaHHeH4NemAa3K0k_m9SBcS5TFrYLOvZvhcdR3fK_1A";
+
+async function enableStudentNotifications() {
+
+  const button = document.getElementById("enableNotificationsButton");
+  const status = document.getElementById("notificationStatus");
+
+  button.disabled = true;
+  status.textContent = "Connecting...";
+
+  try {
+
+    if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+      throw new Error("Notifications are not supported by this browser.");
+    }
+
+    if (!await firebase.messaging.isSupported()) {
+      throw new Error("Firebase Messaging is not supported.");
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("Notification permission was not granted.");
+    }
+
+    const app = firebase.apps.length
+      ? firebase.app()
+      : firebase.initializeApp(firebaseConfig);
+
+    const messaging = firebase.messaging(app);
+
+    const registration = await navigator.serviceWorker.ready;
+
+    const token = await messaging.getToken({
+      vapidKey: vapidKey,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      throw new Error("Unable to get notification token.");
+    }
+
+    localStorage.setItem("ictRavindraFcmToken", token);
+
+    status.textContent = "✅ Notifications enabled successfully!";
+
+    messaging.onMessage((payload) => {
+
+      const title = payload.notification?.title || "ICT WITH RAVINDRA GAMAGE";
+      const body = payload.notification?.body || "New notification received.";
+
+      status.textContent = "🔔 " + title + " - " + body;
+
+    });
+
+  } catch (error) {
+
+    console.error("Notification Error:", error);
+    status.textContent = "❌ " + error.message;
+    button.disabled = false;
+
+  }
+}
+</script>
+
 </body>
 </html>
