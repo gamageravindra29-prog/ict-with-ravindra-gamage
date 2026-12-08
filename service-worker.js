@@ -1,34 +1,11 @@
 
-const CACHE_NAME = "ict-ravindra-v2";
+const CACHE_NAME = "ict-ravindra-v3";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json"
 ];
-
-// Notification click handling
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
-
-  const targetUrl =
-    event.notification.data?.url || "./";
-
-  event.waitUntil(
-    self.clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then(clients => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          return client.focus();
-        }
-      }
-
-      return self.clients.openWindow(targetUrl);
-    })
-  );
-});
 
 // Firebase SDK
 importScripts(
@@ -74,9 +51,34 @@ messaging.onBackgroundMessage(payload => {
     }
   };
 
-  return self.registration.showNotification(
-    title,
-    options
+  return self.registration.showNotification(title, options);
+});
+
+// Notification Click
+self.addEventListener("notificationclick", event => {
+
+  event.notification.close();
+
+  const targetUrl = new URL(
+    event.notification.data?.url || "./",
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(async clients => {
+
+      for (const client of clients) {
+        if (client.url.startsWith(self.location.origin)) {
+          await client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+
+      return self.clients.openWindow(targetUrl);
+    })
   );
 });
 
