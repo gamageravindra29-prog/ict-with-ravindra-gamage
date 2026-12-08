@@ -563,7 +563,10 @@ if (photoData.success && photoData.photo) {
 
       document.getElementById("studentGrade").textContent =
         result.student.grade;
-
+localStorage.setItem(
+  "ictRavindraStudentId",
+  result.student.studentId
+);
 // LOAD STUDENT LESSONS
 const lessonsList = document.getElementById("lessonsList");
 lessonsList.textContent = "Loading lessons...";
@@ -990,6 +993,7 @@ const firebaseConfig = {
 const vapidKey =
 "BHyg1Nluj8-5Saz0Raj50Yq1A2fhRFV47F5g32GNULljVaHHeH4NemAa3K0k_m9SBcS5TFrYLOvZvhcdR3fK_1A";
 
+
 async function enableStudentNotifications() {
 
   const button = document.getElementById("enableNotificationsButton");
@@ -999,6 +1003,12 @@ async function enableStudentNotifications() {
   status.textContent = "Connecting...";
 
   try {
+
+    const studentId = localStorage.getItem("ictRavindraStudentId");
+
+    if (!studentId) {
+      throw new Error("Please login first.");
+    }
 
     if (!("serviceWorker" in navigator) || !("Notification" in window)) {
       throw new Error("Notifications are not supported by this browser.");
@@ -1031,6 +1041,29 @@ async function enableStudentNotifications() {
       throw new Error("Unable to get notification token.");
     }
 
+    status.textContent = "Saving notification settings...";
+
+    const saveResponse = await fetch(
+      "https://script.google.com/macros/s/AKfycbzLjJY3h09NEn04MZhVWxrp1YFiSJ5OAAKjR7lzjcPIE8_zelpQZW-u_5xcl9a8cL73cg/exec",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "saveNotificationToken",
+          studentId: studentId,
+          token: token
+        })
+      }
+    );
+
+    const saveResult = await saveResponse.json();
+
+    if (!saveResult.success) {
+      throw new Error(saveResult.message || "Token save failed.");
+    }
+
     localStorage.setItem("ictRavindraFcmToken", token);
 
     status.textContent = "✅ Notifications enabled successfully!";
@@ -1052,6 +1085,7 @@ async function enableStudentNotifications() {
 
   }
 }
+
 </script>
 
 </body>
