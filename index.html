@@ -328,36 +328,27 @@
     <a href="https://scratch.mit.edu/projects/editor/" target="_blank">🚀 OPEN SCRATCH EDITOR</a>
   </div>
 
+
 <!-- PASCAL EDITOR -->
 <div id="pascalTool" class="coding-tool" style="display:none;">
 
   <h3>💻 PASCAL PROGRAMMING</h3>
-
   <p>Write, Compile and Run Pascal Programs.</p>
 
-  <div style="
-    width:100%;
-    overflow:hidden;
-    border:1px solid #cbd5e1;
-    border-radius:12px;
-    background:white;
-  ">
+  <button onclick="runPascalCode()"
+    style="background:#15803d;font-size:18px;">
+    ▶ RUN PASCAL PROGRAM
+  </button>
 
-    <iframe
-      id="pascalEditor"
-      src="https://onecompiler.org/embed/pascal?theme=dark&fontSize=14"
-      title="Pascal Code Editor"
-      style="
-        display:block;
-        width:100%;
-        height:800px;
-        border:0;
-      "
-      allow="clipboard-read; clipboard-write"
-      loading="lazy">
-    </iframe>
+  <iframe
+    id="oc-editor"
+    src="https://onecompiler.com/embed/pascal?listenToEvents=true&theme=dark"
+    style="width:100%;height:800px;border:0;border-radius:12px;"
+    allow="clipboard-read; clipboard-write">
+  </iframe>
 
-  </div>
+</div>
+
 
   <p style="font-size:13px;color:#64748b;">
     ඔබගේ Pascal Code එක ලියා RUN බොත්තම ඔබන්න.
@@ -968,6 +959,21 @@ window.addEventListener("load", function() {
   }, 1500);
 
 });
+
+function runPascalCode() {
+
+  const editor = document.getElementById("oc-editor");
+
+  if (!editor || !editor.contentWindow) {
+    alert("Pascal Editor එක තවම Load වී නැත.");
+    return;
+  }
+
+  editor.contentWindow.postMessage({
+    eventType: "triggerRun"
+  }, "*");
+
+}
 
 function openCodingTool(toolId) {
 
