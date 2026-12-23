@@ -283,11 +283,16 @@
     <div id="lessonsList"></div>
   </div>
 
-  <div id="activitiesPanel" style="display:none;">
-    <h3>🎮 ACTIVITIES</h3>
-    <p>ප්‍රායෝගික ක්‍රියාකාරකම් මෙතැනින් ලබාගත හැක.</p>
-    <p>ක්‍රියාකාරකම් තවම එකතු කර නැත.</p>
+ 
+<div id="activitiesPanel" style="display:none;">
+  <h3>🎮 ACTIVITIES</h3>
+  <p>ඔබගේ Grade එකට අදාළ ක්‍රියාකාරකම් මෙතැනින් කරන්න.</p>
+
+  <div id="activitiesList">
+    ක්‍රියාකාරකම් Loading...
   </div>
+</div>
+
 
   <div id="testsPanel" style="display:none;">
     <h3>📝 ONLINE TESTS</h3>
@@ -822,9 +827,348 @@ async function loadStudentLessons() {
 
 }
 
+async function loadStudentActivities() {
+
+  const activitiesList = document.getElementById("activitiesList");
+
+  activitiesList.textContent = "Loading activities...";
+
+  const apiUrl =
+    "https://script.google.com/macros/s/AKfycbzLjJY3h09NEn04MZhVWxrp1YFiSJ5OAAKjR7lzjcPIE8_zelpQZW-u_5xcl9a8cL73cg/exec";
+
+  const studentId =
+    document.getElementById("displayStudentId").textContent.trim();
+
+  try {
+
+    const response = await fetch(
+      apiUrl + "?action=studentActivities&studentId=" +
+      encodeURIComponent(studentId)
+    );
+
+    const data = await response.json();
+
+    if (!data.success) {
+      activitiesList.textContent =
+        data.message || "Unable to load activities.";
+      return;
+    }
+
+    const activities = data.activities || [];
+
+    if (activities.length === 0) {
+      activitiesList.textContent =
+        "තවම ඔබගේ Grade එකට ක්‍රියාකාරකම් එකතු කර නැත.";
+      return;
+    }
+
+    activitiesList.innerHTML = "";
+
+    activities.forEach(function(activity, index) {
+
+      const item = document.createElement("div");
+
+      item.style.cssText = `
+        background:#f8fafc;
+        padding:17px;
+        margin:13px 0;
+        border:1px solid #dbeafe;
+        border-radius:14px;
+        box-shadow:0 3px 10px #00000010;
+      `;
+
+      const number = document.createElement("div");
+      number.textContent =
+        "ACTIVITY " + String(index + 1).padStart(2, "0");
+      number.style.cssText =
+        "color:#1765ae;font-weight:bold;font-size:13px;";
+
+      const title = document.createElement("h3");
+      title.textContent = activity.title || "ICT Activity";
+      title.style.color = "#123b70";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (activity.lesson || "") +
+        " | " +
+        (activity.type || "") +
+        " | Marks: " +
+        (activity.totalMarks || 0);
+
+      item.appendChild(number);
+      item.appendChild(title);
+      item.appendChild(details);
+
+      activitiesList.appendChild(item);
+      const startButton = document.createElement("button");
+
+      startButton.textContent = "START ACTIVITY";
+
+      startButton.style.cssText = `
+        background:#1765ae;
+        color:white;
+        padding:12px 22px;
+        border:none;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+        margin-top:10px;
+      `;
+
+      startButton.onclick = function() {
+        startStudentActivity(activity);
+      };
+
+      item.appendChild(startButton);
+    });
+
+  } catch (error) {
+
+    activitiesList.textContent =
+      "Connection error. Please try again.";
+
+    console.log(error);
+
+  }
+
+}
+
 
 async function loadExamResults() {
+// START STUDENT ACTIVITY
+function startStudentActivity(activity) {
 
+  const activitiesList =
+    document.getElementById("activitiesList");
+
+  activitiesList.innerHTML = "";
+
+  let answers = {};
+
+  const heading = document.createElement("h2");
+  heading.textContent = activity.title || "ICT Activity";
+  heading.style.color = "#123b70";
+
+  activitiesList.appendChild(heading);
+
+  const marks = document.createElement("p");
+  marks.textContent = "Total Marks: " + activity.totalMarks;
+
+  activitiesList.appendChild(marks);
+
+  activity.questions.forEach(function(q, index) {
+
+    const questionBox = document.createElement("div");
+
+    questionBox.style.cssText = `
+      background:#f8fafc;
+      padding:16px;
+      margin:15px 0;
+      border:1px solid #dbeafe;
+      border-radius:12px;
+    `;
+
+    const questionTitle = document.createElement("h3");
+
+    questionTitle.textContent =
+      (index + 1) + ". " +
+      (q.questionSi || q.questionEn || "Question");
+
+    questionBox.appendChild(questionTitle);
+
+    // MCQ
+    if (q.type === "MCQ") {
+
+      (q.optionsSi || []).forEach(function(option, optionIndex) {
+
+        const label = document.createElement("label");
+        label.style.display = "block";
+        label.style.padding = "7px";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question_" + index;
+        radio.value = option;
+
+        radio.onchange = function() {
+          answers[index] = option;
+        };
+
+        label.appendChild(radio);
+        label.appendChild(
+          document.createTextNode(" " + option)
+        );
+
+        questionBox.appendChild(label);
+
+      });
+
+    }
+
+    // TRUE FALSE
+    else if (q.type === "TRUE_FALSE") {
+
+      ["සත්‍ය", "අසත්‍ය"].forEach(function(option) {
+
+        const label = document.createElement("label");
+        label.style.display = "block";
+        label.style.padding = "7px";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question_" + index;
+        radio.value = option;
+
+        radio.onchange = function() {
+          answers[index] = option;
+        };
+
+        label.appendChild(radio);
+        label.appendChild(
+          document.createTextNode(" " + option)
+        );
+
+        questionBox.appendChild(label);
+
+      });
+
+    }
+
+    // FILL
+    else if (q.type === "FILL") {
+
+      const input = document.createElement("input");
+
+      input.type = "text";
+      input.placeholder = "ඔබගේ පිළිතුර";
+      input.style.cssText =
+        "width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;";
+
+      input.oninput = function() {
+        answers[index] = input.value;
+      };
+
+      questionBox.appendChild(input);
+
+    }
+
+    // MATCHING
+    else if (q.type === "MATCHING") {
+
+      answers[index] = [];
+
+      (q.matchingItems || []).forEach(function(item, pairIndex) {
+
+        const row = document.createElement("div");
+        row.style.margin = "12px 0";
+
+        const left = document.createElement("p");
+        left.textContent = item.leftSi || item.leftEn;
+
+        const select = document.createElement("select");
+
+        select.style.cssText =
+          "width:100%;padding:10px;border-radius:8px;";
+
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = "පිළිතුර තෝරන්න";
+
+        select.appendChild(emptyOption);
+
+        (q.matchingOptions || []).forEach(function(option) {
+
+          const optionElement =
+            document.createElement("option");
+
+          optionElement.value =
+            option.rightSi || option.rightEn;
+
+          optionElement.textContent =
+            option.rightSi || option.rightEn;
+
+          select.appendChild(optionElement);
+
+        });
+
+        select.onchange = function() {
+          answers[index][pairIndex] = select.value;
+        };
+
+        row.appendChild(left);
+        row.appendChild(select);
+
+        questionBox.appendChild(row);
+
+      });
+
+    }
+
+    activitiesList.appendChild(questionBox);
+
+  });
+
+  const submitButton = document.createElement("button");
+
+  submitButton.textContent = "SUBMIT ACTIVITY";
+
+  submitButton.style.cssText = `
+    background:#15803d;
+    color:white;
+    padding:14px 25px;
+    border:none;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  submitButton.onclick = function() {
+   submitButton.disabled = true;
+submitButton.textContent = "Submitting...";
+
+const studentId = localStorage.getItem("ictRavindraStudentId");
+
+const apiUrl =
+  "https://script.google.com/macros/s/AKfycbzLjJY3h09NEn04MZhVWxrp1YFiSJ5OAAKjR7lzjcPIE8_zelpQZW-u_5xcl9a8cL73cg/exec";
+
+fetch(apiUrl, {
+  method: "POST",
+  headers: {
+    "Content-Type": "text/plain;charset=utf-8"
+  },
+  body: JSON.stringify({
+    action: "submitStudentActivity",
+    studentId: studentId,
+    activityId: activity.activityId,
+    answers: answers
+  })
+})
+.then(response => response.json())
+.then(data => {
+
+  if (!data.success) {
+    throw new Error(data.message || "Submit failed.");
+  }
+
+  activitiesList.innerHTML = `
+    <h2 style="color:#15803d;">Activity Completed!</h2>
+    <h3>Your Marks: ${data.result.marks} / ${data.result.totalMarks}</h3>
+    <p>ඔබගේ පිළිතුරු සාර්ථකව යොමු කරන ලදී.</p>
+  `;
+
+})
+.catch(error => {
+
+  alert(error.message);
+  submitButton.disabled = false;
+  submitButton.textContent = "SUBMIT ACTIVITY";
+
+});
+  };
+
+  activitiesList.appendChild(submitButton);
+
+}
   const studentId = document.getElementById("displayStudentId").textContent;
   const resultBox = document.getElementById("examResults");
 
