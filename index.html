@@ -669,9 +669,13 @@ function showLearningSection(section) {
     loadStudentLessons();
   }
 
-  if (section === "activities") {
-    document.getElementById("activitiesPanel").style.display = "block";
-  }
+ 
+if (section === "activities") {
+  document.getElementById("activitiesPanel").style.display = "block";
+  loadStudentActivities();
+}
+
+  
 
   if (section === "tests") {
     document.getElementById("testsPanel").style.display = "block";
