@@ -1091,10 +1091,39 @@ function startStudentActivity(activity) {
 
         });
 
-        select.onchange = function() {
-          answers[index][pairIndex] = select.value;
-        };
+       select.onchange = function() {
 
+  const selectedValue = select.value;
+
+  const otherSelects = questionBox.querySelectorAll("select");
+
+  let alreadySelected = false;
+
+  otherSelects.forEach(function(otherSelect) {
+
+    if (
+      otherSelect !== select &&
+      otherSelect.value === selectedValue &&
+      selectedValue !== ""
+    ) {
+      alreadySelected = true;
+    }
+
+  });
+
+  if (alreadySelected) {
+
+    alert("මෙම පිළිතුර දැනටමත් තෝරාගෙන ඇත.");
+
+    select.value = "";
+    answers[index][pairIndex] = "";
+
+    return;
+  }
+
+  answers[index][pairIndex] = selectedValue;
+
+};
         row.appendChild(left);
         row.appendChild(select);
 
@@ -1123,6 +1152,39 @@ function startStudentActivity(activity) {
   `;
 
   submitButton.onclick = function() {
+
+  let unanswered = false;
+
+  activity.questions.forEach(function(q, index) {
+
+    if (q.type === "MATCHING") {
+
+      const pairs = q.matchingItems || [];
+
+      if (
+        !answers[index] ||
+        pairs.some((item, pairIndex) =>
+          !answers[index][pairIndex]
+        )
+      ) {
+        unanswered = true;
+      }
+
+    } else if (
+      answers[index] === undefined ||
+      String(answers[index]).trim() === ""
+    ) {
+
+      unanswered = true;
+
+    }
+
+  });
+
+  if (unanswered) {
+    alert("කරුණාකර සියලුම ප්‍රශ්නවලට පිළිතුරු ලබාදෙන්න.");
+    return;
+  }
    submitButton.disabled = true;
 submitButton.textContent = "Submitting...";
 
